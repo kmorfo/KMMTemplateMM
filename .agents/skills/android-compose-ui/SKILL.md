@@ -162,7 +162,47 @@ fun Modifier.roundedBackground(color: Color, radius: Dp) =
 
 ## Design System & Slot APIs
 
-The design system lives in `:core:designsystem` and contains reusable Compose components, colors, theme (`KmmTemplateTheme`), and typography.
+The design system lives in `:core:designsystem` and contains reusable Compose components, colors, theme (`KmmTemplateTheme`), typography, and shared dimension tokens.
+
+### Dimension tokens (mandatory)
+
+Import the shared tokens from `es.rlujancreations.core.designsystem.theme`:
+
+| Token file | Use |
+| --- | --- |
+| `Spacing.kt` (`Spacing`) | Padding, margins, gaps, spacers, layout insets |
+| `Size.kt` (`Size`) | Component sizes, icon sizes, heights, widths, borders, minimum touch targets |
+| `Radius.kt` (`Radius`) | Corner rounding and rounded shapes |
+
+- Never hardcode fixed numeric `.dp` values in UI code, including screens,
+  components, modifiers, previews and design system components themselves.
+  Fixed dimensions belong in these token files only.
+- Reuse the appropriate token by its purpose, not just its numeric value.
+  If no suitable token exists, add it to the relevant shared scale rather
+  than creating a local constant or scattering numeric literals.
+- Use Material theme defaults when no explicit override is needed; use
+  `CircleShape` for fully rounded content rather than an arbitrary radius.
+- Runtime measurements, density conversions and calculated dimensions are
+  allowed when genuinely required; do not use them to disguise constants.
+- When editing an existing UI, replace inline fixed dimensions in the touched
+  composables and check that no new literal `.dp` values remain outside token files.
+
+```kotlin
+Column(
+    modifier = Modifier.padding(Spacing.lg),
+    verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+) {
+    Card(shape = RoundedCornerShape(Radius.lg)) {
+        Icon(
+            imageVector = Icons.Default.Info,
+            contentDescription = null,
+            modifier = Modifier.size(Size.sm),
+        )
+    }
+}
+```
+
+### Slot APIs
 
 Use slot APIs (passing `@Composable` lambdas) primarily for design system components that need flexible content areas:
 
