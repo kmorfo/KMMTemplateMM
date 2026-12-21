@@ -21,8 +21,95 @@ Unit tests for ViewModels, UseCases, repositories, and mappers live in each modu
 `org.junit.jupiter.api.*`. This is what lets the same test compile and run on the JVM
 (`androidHostTest`, `desktopTest`) and on Kotlin/Native (`iosTest`) with no changes.
 JUnit5 only runs the JVM half of that (via the `kotlin-test-junit5` bridge), it is not
-imported directly. See the `Test setup rules` in `AGENTS.md` for the naming and
-blank-line structure every test must follow.
+imported directly. Follow the mandatory project test conventions below.
+
+---
+
+## Mandatory project test conventions
+
+### Testing principles
+
+* Tests for shared code live in each module's `commonTest` source set and must use `kotlin.test` annotations (`@Test`, `@BeforeTest`, `@AfterTest`) so they compile and run on every target, including Kotlin/Native (iOS)
+* JUnit5 (Jupiter) is only the JVM execution engine underneath `commonTest` (via the `kotlin-test-junit5` bridge, `androidHostTest`); do not import `org.junit.jupiter.api.*` directly in shared test code
+* Use AssertK for assertions
+* Use Turbine for `Flow`/`StateFlow` testing
+* Use `kotlinx-coroutines-test` with `UnconfinedTestDispatcher` for coroutine testing
+* Prefer fakes over mocking frameworks for repositories and other collaborators; a fake is a simple in-memory implementation of the interface under test
+* Do not introduce a mocking library (e.g. MockK) for shared (`commonTest`) code — Kotlin/Native (iOS) targets cannot run JVM-only mocking frameworks
+* Do not use Robolectric
+* Do not use `@ExtendWith(RobolectricExtension::class)`
+* Do not use `@Config`
+* Keep test lines at 140 characters maximum
+* Use `CoroutineStart.UNDISPATCHED` in tests when callback capture requires it
+
+### Test naming and structure
+
+* Test names must follow `GIVEN ... WHEN ... THEN ...`
+* Use spaces rather than underscores to separate words in backticked test names when all execution targets support them. Tests executed as Android instrumented tests must use Android-compatible names without spaces, even when declared in `commonTest`.
+* `GIVEN`, `WHEN`, and `THEN` must appear only in the test name
+* Do not write `GIVEN`, `WHEN`, or `THEN` inside the test body
+* The test body must contain exactly 3 implicit blocks separated by exactly 2 blank lines
+* First block is GIVEN
+* Second block is WHEN
+* Third block is THEN
+* Do not add extra blank lines
+* Do not add blank lines inside an implicit block
+
+### Test WHEN block rules
+
+* The WHEN block must assign the result to a variable
+* Do not write inline assertions such as `assertThat(deferred.await()).isEqualTo(...)`
+* For async tests prefer
+
+    * `val deferred = async(start = CoroutineStart.UNDISPATCHED) { useCase(...) }`
+    * `val result = deferred.await()`
+* The WHEN block should end with one of these forms
+
+    * `val result = useCase(...)`
+    * `val deferred = async(start = CoroutineStart.UNDISPATCHED) { useCase(...) }`
+    * `val result = deferred.await()`
+
+### Test SUT rules
+
+* Place the `lateinit var` SUT property immediately before `@BeforeTest`
+* Simplify SUT names
+
+    * `FooUseCase` becomes `useCase`
+    * `FooRepository` becomes `repository`
+
+### Test setup rules
+
+* Every test class that needs shared fixtures (dispatchers, fakes, SUT) must have `@BeforeTest`
+* Use `@BeforeTest` to set the test dispatcher (e.g. `Dispatchers.setMain(UnconfinedTestDispatcher())`) and construct fakes and the SUT
+* Use `@AfterTest` to reset dispatchers (e.g. `Dispatchers.resetMain()`) when `@BeforeTest` sets them
+* Keep `@BeforeTest` minimal
+* Do not add test-specific stubbing in `@BeforeTest`
+* Do not add a blank line between the first fake setup line and SUT creation
+
+### Fakes and interaction verification
+
+* Configure fake behavior directly on the fake instance (e.g. `fakeRepository.shouldReturnError = true`) rather than with a mocking DSL
+* When verifying that a collaborator was called, expose a simple recorded state on the fake (e.g. a list of received calls, or a nullable `lastX` property) and assert on it with AssertK
+* Group related assertions together; avoid scattering assertions on the same fake across the test
+
+### Assertions and test data
+
+* Do not create `val result =` if the result is never used
+* When the same test data value is used in multiple tests, declare it once as a `private const val` if it is a Kotlin compile-time constant (e.g. a string ID or name). Use a shared `private val` for values that cannot be declared `const` (e.g. a UUID object or payload).
+* Prefer file-private top-level `private const val` declarations over a companion object; place them after imports and before the test class.
+* When a value is repeated only within one test, declare it as a local `val` inside that test and reuse it instead of repeating the literal.
+* Prefer explicit expected values
+* Keep test data deterministic and readable
+
+### invoke usage
+
+* Replace `.invoke()` with `()`
+* In test names use `invoke` only as plain text when relevant
+
+### Boolean test ordering
+
+* When there are two tests for a boolean case write the enabled case first
+* Write the disabled case second
 
 ---
 
@@ -174,7 +261,7 @@ fun noteList_displaysNotes_afterLoad() {
 ```
 
 Write E2E Compose tests for critical user flows only; the naming/blank-line rules from
-`AGENTS.md` apply to `kotlin.test`-based unit tests and do not extend to these
+this skill apply to `kotlin.test`-based unit tests and do not extend to these
 JUnit4 instrumented tests, which keep their existing descriptive-name style.
 
 ---

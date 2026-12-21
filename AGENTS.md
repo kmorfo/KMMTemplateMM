@@ -131,7 +131,6 @@ class GetUserProfileUseCase(
 * Prefer structured concurrency
 * Expose observable UI state clearly
 * Handle cancellation correctly
-* Use `CoroutineStart.UNDISPATCHED` in tests when callback capture requires it
 
 ## Error handling
 
@@ -159,7 +158,7 @@ class GetUserProfileUseCase(
 
 ## Code style
 
-* Keep lines of code at 100 characters maximum and test at 140 characters maximum
+* Keep lines of code at 100 characters maximum
 * Use meaningful names
 * Avoid overly long functions
 * When a function or constructor has more than one argument prefer multiline formatting
@@ -167,84 +166,15 @@ class GetUserProfileUseCase(
 * Do not repeat literals when they are used more than once
 * Prefer expression clarity over compact clever code
 
-## Testing principles
+## Testing and verification
 
-* Tests for shared code live in each module's `commonTest` source set and must use `kotlin.test` annotations (`@Test`, `@BeforeTest`, `@AfterTest`) so they compile and run on every target, including Kotlin/Native (iOS)
-* JUnit5 (Jupiter) is only the JVM execution engine underneath `commonTest` (via the `kotlin-test-junit5` bridge, `androidHostTest`); do not import `org.junit.jupiter.api.*` directly in shared test code
-* Use AssertK for assertions
-* Use Turbine for `Flow`/`StateFlow` testing
-* Use `kotlinx-coroutines-test` with `UnconfinedTestDispatcher` for coroutine testing
-* Prefer fakes over mocking frameworks for repositories and other collaborators; a fake is a simple in-memory implementation of the interface under test
-* Do not introduce a mocking library (e.g. MockK) for shared (`commonTest`) code — Kotlin/Native (iOS) targets cannot run JVM-only mocking frameworks
-* Do not use Robolectric
-* Do not use `@ExtendWith(RobolectricExtension::class)`
-* Do not use `@Config`
-
-## Test naming and structure
-
-* Test names must follow `GIVEN ... WHEN ... THEN ...`
-* `GIVEN`, `WHEN`, and `THEN` must appear only in the test name
-* Do not write `GIVEN`, `WHEN`, or `THEN` inside the test body
-* The test body must contain exactly 3 implicit blocks separated by exactly 2 blank lines
-* First block is GIVEN
-* Second block is WHEN
-* Third block is THEN
-* Do not add extra blank lines
-* Do not add blank lines inside an implicit block
-
-## Test WHEN block rules
-
-* The WHEN block must assign the result to a variable
-* Do not write inline assertions such as `assertThat(deferred.await()).isEqualTo(...)`
-* For async tests prefer
-
-    * `val deferred = async(start = CoroutineStart.UNDISPATCHED) { useCase(...) }`
-    * `val result = deferred.await()`
-* The WHEN block should end with one of these forms
-
-    * `val result = useCase(...)`
-    * `val deferred = async(start = CoroutineStart.UNDISPATCHED) { useCase(...) }`
-    * `val result = deferred.await()`
-
-## Test SUT rules
-
-* Place the `lateinit var` SUT property immediately before `@BeforeTest`
-* Simplify SUT names
-
-    * `FooUseCase` becomes `useCase`
-    * `FooRepository` becomes `repository`
-
-## Test setup rules
-
-* Every test class that needs shared fixtures (dispatchers, fakes, SUT) must have `@BeforeTest`
-* Use `@BeforeTest` to set the test dispatcher (e.g. `Dispatchers.setMain(UnconfinedTestDispatcher())`) and construct fakes and the SUT
-* Use `@AfterTest` to reset dispatchers (e.g. `Dispatchers.resetMain()`) when `@BeforeTest` sets them
-* Keep `@BeforeTest` minimal
-* Do not add test-specific stubbing in `@BeforeTest`
-* Do not add a blank line between the first fake setup line and SUT creation
-
-## Fakes and interaction verification
-
-* Configure fake behavior directly on the fake instance (e.g. `fakeRepository.shouldReturnError = true`) rather than with a mocking DSL
-* When verifying that a collaborator was called, expose a simple recorded state on the fake (e.g. a list of received calls, or a nullable `lastX` property) and assert on it with AssertK
-* Group related assertions together; avoid scattering assertions on the same fake across the test
-
-## Assertions and test data
-
-* Do not create `val result =` if the result is never used
-* Reuse repeated values such as `mac`, `UUID`, payloads, names, or ids by extracting them to `val`
-* Prefer explicit expected values
-* Keep test data deterministic and readable
-
-## invoke usage
-
-* Replace `.invoke()` with `()`
-* In test names use `invoke` only as plain text when relevant
-
-## Boolean test ordering
-
-* When there are two tests for a boolean case write the enabled case first
-* Write the disabled case second
+* Add or update tests for changed behavior.
+* Before writing or reviewing tests, consult the `android-testing` skill
+  (`.agents/skills/android-testing/SKILL.md`) for the mandatory stack, naming,
+  structure, setup, fakes, assertions and test data rules.
+* Run the smallest relevant compile/test and quality checks; report the actual
+  commands and results.
+* Never claim compilation, tests or skill activation without evidence.
 
 ## Code modifications
 
@@ -273,13 +203,6 @@ When generating code:
 * Include only the necessary code
 * Do not over-explain obvious Android or Kotlin concepts
 * If project context is missing make the safest assumption and explain it briefly in Spanish
-
-When generating tests:
-
-* Follow all the testing rules in this document strictly
-* Preserve the exact blank-line structure required by the tests
-* Use `kotlin.test`, AssertK, and Turbine consistently
-* Keep tests deterministic and easy to read
 
 ## When unsure
 
