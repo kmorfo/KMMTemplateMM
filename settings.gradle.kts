@@ -44,3 +44,4 @@ include(":core:presentation")
 include(":core:navigation")
 
 include(":commonTest")
+include(":architecture-tests")
