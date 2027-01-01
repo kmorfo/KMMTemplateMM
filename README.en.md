@@ -1,103 +1,136 @@
 <p align="center">
-  <a href="https://rlujancreations.es/" target="blank"><img src="./githubimages/logo.png" width="300px" alt="RLujanCreations Logo" /></a>
+  <a href="https://rlujancreations.es/">
+    <img src="./githubimages/logo.png" width="300" alt="RLujanCreations">
+  </a>
 </p>
 
-> [!NOTE]
-> 🌐 Este README esta disponible [Español](README.md).
+[![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
----
+> Versión en español: [README.md](README.md).
 
+# KMMTemplateMM
 
-# Kotlin Multiplatform Project Template
-
-## Description
-
-This repository is a template for developing multiplatform applications using Kotlin Multiplatform (KMP). It is designed to accelerate the start of new projects by providing a robust and modular initial setup with preconfigured libraries and essential tools.
-
-### Key Features
-
--   **Multiplatform:** Designed for Android and iOS.
--   **Modular Structure:** Modules are organized in layers for better separation of concerns and scalability.
--   **Convention Plugins:** Uses a declarative and centralized approach for Gradle configuration.
--   **Preconfigured Libraries:**
-    -   `ktlint` for code formatting.
-    -   `Room` for database management.
-    -   `Ktor` for HTTP requests.
-    -   `Koin` for dependency injection.
-    -   `Compose Navigation` for navigation in declarative interfaces.
-    -   `Moko Permissions` for multiplatform permission handling.
-    -   `JUnit` for unit testing.
-    -   `Napier` is a logger library for Kotlin Multiplatform.
-
-### Included Modules
-
-1.  **composeApp**: Common module and the application entry point.
-2.  **core**: Divided into submodules:
-    -   `data`: Data access and repositories.
-    -   `database`: Database configuration and management.
-    -   `domain`: Business logic and use cases.
-    -   `presentation`: Shared presentation logic.
-3.  **build-logic**: Convention plugins to centralize Gradle configuration.
-4.  **commonTest**: Common module for shared unit tests.
-
-## Benefits of Convention Plugins
-
-Convention Plugins are a way to centralize and simplify Gradle project configuration, improving consistency and reducing redundancy. Key benefits include:
-
--   **Consistency:** Ensures that all common configurations (such as dependency versions or build settings) are defined in a single place.
--   **Scalability:** Facilitates the addition of new modules without duplicating configurations.
--   **Maintainability:** Makes the project easier to maintain as configuration changes need to be made only once.
-
-## Benefits of a Modular Architecture
-
-Modularization is a key approach to building scalable and maintainable software. This project is organized into modules that offer the following benefits:
-
-1.  **Separation of Concerns:** Each module has a clearly defined responsibility, making it easier to understand and develop.
-2.  **Code Reusability:** Commonly used modules can be shared across different platforms and projects.
-3.  **Simplified Testing:** Tests can be performed in isolation on specific modules.
-4.  **Scalability:** Allows large teams to work independently on different modules.
+A Kotlin Multiplatform template for Android and iOS applications. It includes a
+Compose Multiplatform sample app, `core` modules, Gradle convention plugins, and
+a Konsist architecture test. It is a starting point: several modules contain
+configuration and minimal examples, not complete production features.
 
 ## Requirements
 
--   Kotlin Multiplatform configured in your development environment.
--   Android Studio (preferably the latest stable version).
--   Xcode for iOS development.
+- JDK 21 (the wrapper uses Gradle 9.8.2).
+- Android Studio and Android SDK Platform 37 to build Android.
+- macOS and Xcode to work with the iOS app and Kotlin/Native targets.
 
-## Setup
+The project configures Android with `minSdk 26`, `compileSdk 37`, and
+`targetSdk 37`.
 
-1.  Clone this repository:
+## Getting started
 
-    ```bash
-    git clone https://github.com/kmorfo/KMMTemplateMM
+Clone the repository and build the Android app:
 
-    ```
-
-2.  Sync the project with Gradle to download dependencies.
-
-3.  Configure the target platforms (Android and iOS) as needed.
-
-
-## Project Structure
-
-```plaintext
-project-root/
-├── composeApp/       # Application entry point
-├── core/
-│   ├── data/         # Repositories and data access
-│   ├── database/     # Room configuration
-│   ├── domain/       # Business logic and use cases
-|   └── designsystem/ # UI templates
-│   └── presentation/ # Presentation logic
-├── build-logic/      # Convention plugins
-├── commonTest/       # Shared unit tests
-└── gradle/           # Gradle configurations
-
+```bash
+git clone https://github.com/kmorfo/KMMTemplateMM.git
+cd KMMTemplateMM
+./gradlew :androidApp:assembleDebug
 ```
 
-## Contribution
+For iOS, open `iosApp/iosApp.xcodeproj` in Xcode after syncing the Gradle
+project. The integration uses a shared Kotlin framework. Distribution signing
+and publishing steps are not included here.
 
-Contributions are welcome. Please open an issue or submit a pull request with your improvements.
+## Modules
+
+| Module | Current responsibility |
+|---|---|
+| `androidApp` | Android entry point and platform dependencies. |
+| `composeApp` | Shared application; connects `core` modules and contains the Compose sample. |
+| `core:domain` | Shared domain types and errors. It does not contain use cases yet. |
+| `core:data` | HTTP client utilities/configuration and BuildKonfig; it does not contain repositories yet. |
+| `core:database` | Room example, DAO, entity, and database factories; also configures DataStore. |
+| `core:designsystem` | Shared Compose theme and resources. |
+| `core:presentation` | Shared presentation utilities and error-to-text conversion. |
+| `core:navigation` | Common navigation types, state, and components based on Navigation 3. |
+| `commonTest` | Organization point for multiplatform tests; currently has no test cases of its own. |
+| `architecture-tests` | JVM architecture tests with Konsist against `core:domain` sources. |
+| `build-logic/convention` | Repository Gradle convention plugins. |
+
+### Module dependencies
+
+The diagram shows project dependencies declared in Gradle files. Arrows point
+from the consumer to the required module.
+
+```mermaid
+graph TD
+    androidApp --> composeApp
+    composeApp --> core_data["core:data"]
+    composeApp --> core_database["core:database"]
+    composeApp --> core_domain["core:domain"]
+    composeApp --> core_designsystem["core:designsystem"]
+    composeApp --> core_presentation["core:presentation"]
+    composeApp --> core_navigation["core:navigation"]
+    core_data --> core_domain
+    core_database --> core_domain
+    core_presentation --> core_domain
+    core_presentation --> core_designsystem
+```
+
+Gradle module dependencies currently use `implementation`; there are no `api`
+declarations. `implementation` avoids exposing implementation dependencies to
+consumers as part of their compile-time API. This alone is not a complete
+API/Impl architecture and does not enforce every boundary: the current Konsist
+test only prevents imports of `core:data` and `core:presentation` from
+`core:domain`.
+
+In practice, the separation keeps domain types independent from data and
+presentation, while `composeApp` acts as the module composition point. This
+makes responsibilities easier to locate and implementations easier to change
+without implying that complete repositories or use cases already exist.
+
+## Gradle and dependencies
+
+Library and plugin versions and aliases are centralized in
+`gradle/libs.versions.toml`. `build-logic/convention` implements reusable
+conventions for Android, KMP/Compose, Koin, Ktor, Room, BuildKonfig, and tests.
+Modules apply the conventions they need to reduce repeated configuration; the
+catalog centralizes versions, not module dependency rules.
+
+### Integrated technologies
+
+- Kotlin Multiplatform and Compose Multiplatform.
+- Koin for dependency injection.
+- Ktor Client for HTTP infrastructure.
+- Room and DataStore for configured/sample persistence.
+- Navigation 3 and Material 3 Adaptive for navigation and adaptive components.
+- Coil for image loading in the design system module.
+- Napier for logging.
+- `kotlin.test`, JUnit 5, and Konsist for JVM/architecture tests.
+
+Moko Permissions is listed in the version catalog, but is not applied or used by
+the current modules. A dependency being available in the catalog does not mean
+the template already includes a feature that uses it.
+
+## Tests and code quality
+
+Run the architecture test:
+
+```bash
+./gradlew :architecture-tests:test
+```
+
+Check Kotlin and Kotlin DSL style with ktlint:
+
+```bash
+./gradlew ktlintCheck
+```
+
+On Apple Silicon, Gradle disables the `iosX64` test target because of the
+architecture mismatch; the iOS Simulator ARM64 target is configured. The
+repository has no detekt configuration or CI workflows. `commonTest` is set up
+as a shared test module, but it does not yet contain product tests.
+At the current revision, `ktlintCheck` still reports a pre-existing violation
+in `composeApp/src/commonMain/kotlin/es/rlujancreations/mmkmptemplate/navigation/MainNavigationRoot.kt:27`;
+it was left unchanged because it is outside the approved scope.
 
 ## License
 
-This project is licensed under the MIT License. See the `LICENSE` file for details.
+This project is distributed under the [MIT License](LICENSE).
