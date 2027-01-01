@@ -1,109 +1,137 @@
 <p align="center">
-  <a href="https://rlujancreations.es/" target="blank"><img src="./githubimages/logo.png" width="300px" alt="RLujanCreations Logo" /></a>
+  <a href="https://rlujancreations.es/">
+    <img src="./githubimages/logo.png" width="300" alt="RLujanCreations">
+  </a>
 </p>
 
-> [!NOTE]
-> 🌐 This README is also available in [English](README.en.md).
+[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green.svg)](LICENSE)
 
----
+> English version: [README.en.md](README.en.md).
 
-# Kotlin Multiplatform Mobile Template Project
+# KMMTemplateMM
 
-## Descripción
-
-Este repositorio es una plantilla para el desarrollo de aplicaciones multiplataforma utilizando
-Kotlin Multiplatform (KMP). Ha sido diseñado para acelerar el inicio de nuevos proyectos,
-proporcionando una configuración inicial robusta y modular que incluye librerías y herramientas
-esenciales ya preconfiguradas.
-
-### Características principales
-
-- **Multiplataforma:** Diseñado para Android e iOS.
-- **Estructura modularizada:** Los módulos están organizados en capas para una mejor separación de
-  responsabilidades y escalabilidad.
-- **Plugins de convenciones (Convention Plugins):** Utiliza un enfoque declarativo y centralizado
-  para la configuración de Gradle.
-- **Librerías preconfiguradas:**
-    - `ktlint` para el formateo del código.
-    - `Room` para la gestión de bases de datos.
-    - `Ktor` para el manejo de peticiones HTTP.
-    - `Koin` para la inyección de dependencias.
-    - `Compose Navigation` para la navegación en interfaces declarativas.
-    - `Moko Permissions` para la gestión de permisos multiplataforma.
-    - `JUnit` para pruebas unitarias.
-    - `Napier` es una librería para logs en Kotlin Multiplatform.
-
-### Módulos incluidos
-
-1. **composeApp**: Módulo común y punto de entrada de la aplicación.
-2. **core**: Dividido en submódulos:
-    - `data`: Capa de acceso a datos y repositorios.
-    - `database`: Configuración y gestión de la base de datos.
-    - `domain`: Capa de lógica de negocio y casos de uso.
-    - `presentation`: Lógica de presentación compartida.
-3. **build-logic**: Plugins de convenciones para centralizar la configuración de Gradle.
-4. **commonTest**: Módulo común para la escritura de pruebas unitarias compartidas.
-
-## Beneficios de los Convention Plugins
-
-Los Convention Plugins son una forma de centralizar y simplificar la configuración de los proyectos
-Gradle, mejorando la consistencia y reduciendo la redundancia. Entre sus beneficios destacan:
-
-- **Consistencia:** Garantizan que todas las configuraciones comunes (como la versión de las
-  dependencias o las configuraciones de compilación) se definan en un único lugar.
-- **Escalabilidad:** Facilitan la adición de nuevos módulos sin duplicar configuraciones.
-- **Mantenibilidad:** Hacen que el proyecto sea más fácil de mantener, ya que los cambios en la
-  configuración solo se deben realizar una vez.
-
-## Beneficios de una Arquitectura Modular
-
-La modularización es un enfoque clave para el desarrollo de software escalable y mantenible. Este
-proyecto está organizado en módulos que ofrecen los siguientes beneficios:
-
-1. **Separación de responsabilidades:** Cada módulo tiene un área de responsabilidad claramente
-   definida, lo que facilita la comprensión y el desarrollo.
-2. **Reutilización de código:** Los módulos comúnmente utilizados pueden ser compartidos entre
-   diferentes plataformas y proyectos.
-3. **Pruebas más simples:** Las pruebas se pueden realizar de forma aislada en módulos específicos.
-4. **Escalabilidad:** Permite a equipos grandes trabajar en diferentes módulos de manera
-   independiente.
+Plantilla Kotlin Multiplatform para aplicaciones Android e iOS. Incluye una app
+de ejemplo con Compose Multiplatform, módulos `core`, plugins de convenciones de
+Gradle y una prueba de arquitectura con Konsist. Es un punto de partida: varios
+módulos contienen configuración y ejemplos mínimos, no funcionalidades completas
+de producción.
 
 ## Requisitos
 
-- Kotlin Multiplatform configurado en tu entorno de desarrollo.
-- Android Studio (preferiblemente la última versión estable).
-- Xcode para desarrollo en iOS.
+- JDK 21 (el wrapper usa Gradle 9.8.2).
+- Android Studio y Android SDK Platform 37 para compilar Android.
+- macOS y Xcode para trabajar con la app iOS y los targets Kotlin/Native.
 
-## Configuración
+El proyecto configura Android con `minSdk 26`, `compileSdk 37` y `targetSdk 37`.
 
-1. Clona este repositorio:
-   ```
-   git clone https://github.com/kmorfo/KMMTemplateMM
-   ```
-2. Sincroniza el proyecto con Gradle para descargar las dependencias.
-3. Configura las plataformas objetivo (Android e iOS) según tus necesidades.
+## Puesta en marcha
 
-## Estructura del Proyecto
+Clona el repositorio y compila la aplicación Android:
 
-```
-project-root/
-├── composeApp/       # Punto de entrada de la aplicación
-├── core/
-│   ├── data/         # Repositorios y acceso a datos
-│   ├── database/     # Configuración de Room
-│   ├── domain/       # Casos de uso y lógica de negocio
-|   ├── designsystem/ # UI templates
-│   └── presentation/ # Lógica de presentación
-├── build-logic/      # Plugins de convenciones
-├── commonTest/       # Pruebas unitarias comunes
-└── gradle/           # Configuraciones de Gradle
+```bash
+git clone https://github.com/kmorfo/KMMTemplateMM.git
+cd KMMTemplateMM
+./gradlew :androidApp:assembleDebug
 ```
 
-## Contribución
+Para iOS, abre `iosApp/iosApp.xcodeproj` en Xcode después de sincronizar el
+proyecto Gradle. La integración usa un framework Kotlin compartido. No se
+incluyen aquí pasos para publicar ni configuración de firma de distribución.
 
-Las contribuciones son bienvenidas. Por favor, abre un issue o envía un pull request con tus
-mejoras.
+## Módulos
+
+| Módulo | Responsabilidad actual |
+|---|---|
+| `androidApp` | Entry point Android y dependencias de plataforma. |
+| `composeApp` | Aplicación compartida; conecta módulos `core` y contiene el ejemplo Compose. |
+| `core:domain` | Tipos y errores de dominio compartidos. No contiene casos de uso todavía. |
+| `core:data` | Utilidades/configuración de cliente HTTP y BuildKonfig; no contiene repositorios todavía. |
+| `core:database` | Ejemplo de Room, DAO, entidad y factorías de base de datos; también configura DataStore. |
+| `core:designsystem` | Tema y recursos compartidos de Compose. |
+| `core:presentation` | Utilidades compartidas de presentación y conversión de errores a texto. |
+| `core:navigation` | Tipos, estado y componentes comunes de navegación basados en Navigation 3. |
+| `commonTest` | Punto de organización para pruebas multiplataforma; actualmente no incluye casos de prueba propios. |
+| `architecture-tests` | Pruebas JVM de arquitectura con Konsist sobre fuentes de `core:domain`. |
+| `build-logic/convention` | Plugins de convenciones Gradle del repositorio. |
+
+### Dependencias entre módulos
+
+El diagrama muestra las dependencias de proyecto declaradas en los archivos
+Gradle. Las flechas apuntan desde el consumidor hacia el módulo requerido.
+
+```mermaid
+graph TD
+    androidApp --> composeApp
+    composeApp --> core_data["core:data"]
+    composeApp --> core_database["core:database"]
+    composeApp --> core_domain["core:domain"]
+    composeApp --> core_designsystem["core:designsystem"]
+    composeApp --> core_presentation["core:presentation"]
+    composeApp --> core_navigation["core:navigation"]
+    core_data --> core_domain
+    core_database --> core_domain
+    core_presentation --> core_domain
+    core_presentation --> core_designsystem
+```
+
+Las dependencias entre módulos se declaran con Gradle `implementation`; no hay
+declaraciones `api` actualmente. `implementation` evita exponer las dependencias
+de implementación a los consumidores como parte de su API de compilación. Esto
+no constituye por sí solo una arquitectura API/Impl ni garantiza todas las
+fronteras: la prueba de Konsist actual solo impide imports de `core:data` y
+`core:presentation` desde `core:domain`.
+
+La separación práctica mantiene los tipos de dominio independientes de datos y
+presentación, y deja a `composeApp` como punto de composición de módulos. Esto
+facilita localizar responsabilidades y cambiar implementaciones sin afirmar
+que ya existan repositorios o casos de uso completos.
+
+## Gradle y dependencias
+
+Las versiones y aliases de librerías/plugins se centralizan en
+`gradle/libs.versions.toml`. `build-logic/convention` implementa convenciones
+reutilizables para módulos Android, KMP/Compose, Koin, Ktor, Room, BuildKonfig y
+tests. Los módulos aplican las convenciones que necesitan, reduciendo
+configuración repetida; el catálogo centraliza versiones, no las reglas de
+dependencia entre módulos.
+
+### Tecnologías integradas
+
+- Kotlin Multiplatform y Compose Multiplatform.
+- Koin para inyección de dependencias.
+- Ktor Client para infraestructura HTTP.
+- Room y DataStore para persistencia de ejemplo/configurada.
+- Navigation 3 y Material 3 Adaptive para navegación y componentes adaptativos.
+- Coil para carga de imágenes en el módulo de design system.
+- Napier para logging.
+- `kotlin.test`, JUnit 5 y Konsist para pruebas JVM/arquitectónicas.
+
+Moko Permissions aparece en el catálogo de versiones, pero no está aplicado ni
+usado por los módulos actuales. Las dependencias disponibles en el catálogo no
+implican que la plantilla ya incluya una funcionalidad que las use.
+
+## Pruebas y calidad
+
+Ejecuta la prueba de arquitectura:
+
+```bash
+./gradlew :architecture-tests:test
+```
+
+Comprueba el estilo Kotlin y Kotlin DSL con ktlint:
+
+```bash
+./gradlew ktlintCheck
+```
+
+En macOS ARM, Gradle deshabilita el target de pruebas `iosX64` por incompatibilidad
+de arquitectura; el target iOS Simulator ARM64 sí está configurado. No hay
+configuración de detekt ni workflows de CI en el repositorio. `commonTest` está
+preparado como módulo de pruebas compartidas, pero aún no contiene pruebas de
+producto. En el estado actual, `ktlintCheck` todavía señala una infracción
+preexistente en `composeApp/src/commonMain/kotlin/es/rlujancreations/mmkmptemplate/navigation/MainNavigationRoot.kt:27`;
+no se ha modificado porque queda fuera del alcance aprobado.
 
 ## Licencia
 
-Este proyecto está bajo la licencia MIT. Consulta el archivo `LICENSE` para más detalles.
+Este proyecto se distribuye bajo la licencia [MIT](LICENSE).
