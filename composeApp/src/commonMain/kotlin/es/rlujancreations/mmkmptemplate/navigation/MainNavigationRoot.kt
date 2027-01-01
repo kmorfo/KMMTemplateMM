@@ -24,12 +24,13 @@ fun MainNavigationRoot(deepLinkRoute: AppRoute? = null) {
     NavigationRoot(
         startRoute = AppRoute.Home,
         deepLinkRoute = deepLinkRoute,
-        navBarItems = listOf(
-            NavBarItem(AppRoute.Home, Icons.Default.Home, "Home"),
-            NavBarItem(AppRoute.Explore, Icons.Filled.Place, "Explore"),
-            NavBarItem(AppRoute.Favorites, Icons.Default.Favorite, "Favorites"),
-            NavBarItem(AppRoute.Profile, Icons.Default.Person, "Profile"),
-        ),
+        navBarItems =
+            listOf(
+                NavBarItem(AppRoute.Home, Icons.Default.Home, "Home"),
+                NavBarItem(AppRoute.Explore, Icons.Filled.Place, "Explore"),
+                NavBarItem(AppRoute.Favorites, Icons.Default.Favorite, "Favorites"),
+                NavBarItem(AppRoute.Profile, Icons.Default.Person, "Profile"),
+            ),
     ) {
         // Feature entries are registered here as the app grows.
         // Example:

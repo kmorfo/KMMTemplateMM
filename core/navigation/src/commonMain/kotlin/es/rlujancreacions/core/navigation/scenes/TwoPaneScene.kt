@@ -40,6 +40,7 @@ data class TwoPaneScene<T : Any>(
 
     companion object {
         const val TWO_PANE_KEY = "twoPaneScene"
+
         fun twoPane(): Map<String, Any> = mapOf(TWO_PANE_KEY to true)
     }
 }
@@ -53,7 +54,6 @@ fun <T : Any> rememberTwoPaneSceneStrategy(): TwoPaneSceneStrategy<T> {
 class TwoPaneSceneStrategy<T : Any>(
     private val windowSizeClass: WindowSizeClass,
 ) : SceneStrategy<T> {
-
     override fun SceneStrategyScope<T>.calculateScene(entries: List<NavEntry<T>>): Scene<T>? {
         if (!windowSizeClass.isWidthAtLeastBreakpoint(WIDTH_DP_MEDIUM_LOWER_BOUND)) return null
 

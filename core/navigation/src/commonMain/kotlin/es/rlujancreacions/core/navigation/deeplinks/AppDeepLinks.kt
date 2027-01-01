@@ -15,7 +15,6 @@ const val DEEP_LINK_HOST = "example.com"
  *   https://example.com/search?query={query}&category={category}
  */
 object AppDeepLinks {
-
     fun parse(uriString: String?): AppRoute? {
         if (uriString.isNullOrBlank()) return null
         return try {
@@ -27,9 +26,10 @@ object AppDeepLinks {
 
     private fun parseInternal(uriString: String): AppRoute? {
         // Basic URI parsing without platform-specific libraries
-        val withoutScheme = uriString
-            .removePrefix("$DEEP_LINK_SCHEME://")
-            .removePrefix("$DEEP_LINK_SCHEME://")
+        val withoutScheme =
+            uriString
+                .removePrefix("$DEEP_LINK_SCHEME://")
+                .removePrefix("$DEEP_LINK_SCHEME://")
 
         if (!withoutScheme.startsWith(DEEP_LINK_HOST)) return null
 
@@ -59,31 +59,36 @@ object AppDeepLinks {
 
     private fun parseQueryParams(queryString: String): Map<String, String> {
         if (queryString.isBlank()) return emptyMap()
-        return queryString.split('&')
+        return queryString
+            .split('&')
             .mapNotNull { param ->
                 val eq = param.indexOf('=')
-                if (eq > 0) param.substring(0, eq) to param.substring(eq + 1)
-                else null
-            }
-            .toMap()
+                if (eq > 0) {
+                    param.substring(0, eq) to param.substring(eq + 1)
+                } else {
+                    null
+                }
+            }.toMap()
     }
 
     /** Build a deep link URI for the given [route]. */
     fun buildUri(route: AppRoute): String {
-        val path = when (route) {
-            is AppRoute.Home -> "home"
-            is AppRoute.Explore -> "explore"
-            is AppRoute.Favorites -> "favorites"
-            is AppRoute.Profile -> "profile"
-            is AppRoute.Detail -> "detail/${route.id}"
-            is AppRoute.Search -> {
-                val params = listOfNotNull(
-                    route.query?.let { "query=$it" },
-                    route.category?.let { "category=$it" },
-                ).joinToString("&")
-                if (params.isNotEmpty()) "search?$params" else "search"
+        val path =
+            when (route) {
+                is AppRoute.Home -> "home"
+                is AppRoute.Explore -> "explore"
+                is AppRoute.Favorites -> "favorites"
+                is AppRoute.Profile -> "profile"
+                is AppRoute.Detail -> "detail/${route.id}"
+                is AppRoute.Search -> {
+                    val params =
+                        listOfNotNull(
+                            route.query?.let { "query=$it" },
+                            route.category?.let { "category=$it" },
+                        ).joinToString("&")
+                    if (params.isNotEmpty()) "search?$params" else "search"
+                }
             }
-        }
         return "$DEEP_LINK_SCHEME://$DEEP_LINK_HOST/$path"
     }
 }

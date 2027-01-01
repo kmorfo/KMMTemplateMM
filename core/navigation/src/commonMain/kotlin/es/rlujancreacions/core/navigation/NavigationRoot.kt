@@ -47,28 +47,30 @@ fun NavigationRoot(
     navBarItems: List<NavBarItem> = emptyList(),
     featureEntries: EntryProviderScope<NavKey>.() -> Unit,
 ) {
-    val navState = rememberNavigationState(
-        startRoute = startRoute,
-        deepLinkRoute = deepLinkRoute,
-    )
+    val navState =
+        rememberNavigationState(
+            startRoute = startRoute,
+            deepLinkRoute = deepLinkRoute,
+        )
     val navigator = remember(navState) { Navigator(navState) }
     val twoPaneStrategy = rememberTwoPaneSceneStrategy<NavKey>()
 
     val dslProvider = entryProvider<NavKey> { featureEntries() }
-    val builtEntryProvider: (NavKey) -> NavEntry<NavKey> = remember(dslProvider) {
-        { key ->
-            runCatching { dslProvider(key) }.getOrElse {
-                NavEntry(key) {
-                    Box(Modifier.fillMaxSize(), Alignment.Center) {
-                        Text(
-                            text = "No screen registered for: ${key::class.simpleName}",
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
+    val builtEntryProvider: (NavKey) -> NavEntry<NavKey> =
+        remember(dslProvider) {
+            { key ->
+                runCatching { dslProvider(key) }.getOrElse {
+                    NavEntry(key) {
+                        Box(Modifier.fillMaxSize(), Alignment.Center) {
+                            Text(
+                                text = "No screen registered for: ${key::class.simpleName}",
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
                     }
                 }
             }
         }
-    }
 
     CompositionLocalProvider(LocalNavigator provides navigator) {
         Scaffold(
@@ -77,7 +79,9 @@ fun NavigationRoot(
                     NavigationBar {
                         navBarItems.forEach { item ->
                             NavigationBarItem(
-                                selected = navState.currentTopLevelRoute::class == item.route::class,
+                                selected =
+                                    navState.currentTopLevelRoute::class ==
+                                        item.route::class,
                                 onClick = { navigator.navigate(item.route) },
                                 icon = { Icon(item.icon, contentDescription = item.label) },
                                 label = { Text(item.label) },

@@ -16,8 +16,8 @@ import kmmtemplatemm.core.designsystem.generated.resources.invalid_token
 import kmmtemplatemm.core.designsystem.generated.resources.unprocessable_entity
 import kmmtemplatemm.core.designsystem.generated.resources.unsupported_media_type
 
-fun DataError.asUiText(): UiText {
-    return when (this) {
+fun DataError.asUiText(): UiText =
+    when (this) {
         DataError.Local.DISK_FULL ->
             UiText.StringResource(
                 Res.string.error_disk_full,
@@ -77,4 +77,3 @@ fun DataError.asUiText(): UiText {
 
         else -> UiText.StringResource(Res.string.error_unknown)
     }
-}

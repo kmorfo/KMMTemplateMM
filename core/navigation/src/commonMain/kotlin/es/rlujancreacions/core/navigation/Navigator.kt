@@ -2,12 +2,14 @@ package es.rlujancreacions.core.navigation
 
 import androidx.compose.runtime.staticCompositionLocalOf
 
-val LocalNavigator = staticCompositionLocalOf<Navigator> {
-    error("No Navigator provided. Wrap your content with NavigationRoot.")
-}
+val LocalNavigator =
+    staticCompositionLocalOf<Navigator> {
+        error("No Navigator provided. Wrap your content with NavigationRoot.")
+    }
 
-class Navigator(val state: NavigationState) {
-
+class Navigator(
+    val state: NavigationState,
+) {
     fun navigate(route: AppRoute) {
         if (state.backStacks.containsKey(route)) {
             state.topLevelRoute = route
@@ -29,7 +31,10 @@ class Navigator(val state: NavigationState) {
 
     fun navigateUp() = goBack()
 
-    fun popTo(route: AppRoute, inclusive: Boolean = false) {
+    fun popTo(
+        route: AppRoute,
+        inclusive: Boolean = false,
+    ) {
         val currentStack = state.backStacks[state.currentTopLevelRoute] ?: return
         val index = currentStack.indexOfLast { it == route }
         if (index < 0) return

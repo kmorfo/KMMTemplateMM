@@ -18,25 +18,28 @@ fun rememberNavigationState(
     startRoute: AppRoute = AppRoute.Home,
     deepLinkRoute: AppRoute? = null,
 ): NavigationState {
-    val savedStateConfig = SavedStateConfiguration {
-        serializersModule = appRouteSerializersModule()
-    }
+    val savedStateConfig =
+        SavedStateConfiguration {
+            serializersModule = appRouteSerializersModule()
+        }
 
     // Index into topLevelRoutes survives process death; doesn't need the savedstate serialization APIs.
     val startIndex = topLevelRoutes.indexOfFirst { it::class == startRoute::class }.coerceAtLeast(0)
     val topLevelIndexState: MutableState<Int> = rememberSaveable { mutableStateOf(startIndex) }
 
-    val backStacks: Map<AppRoute, NavBackStack<NavKey>> = topLevelRoutes.associateWith { route ->
-        rememberNavBackStack(configuration = savedStateConfig, route)
-    }
+    val backStacks: Map<AppRoute, NavBackStack<NavKey>> =
+        topLevelRoutes.associateWith { route ->
+            rememberNavBackStack(configuration = savedStateConfig, route)
+        }
 
-    val state = remember(startRoute) {
-        NavigationState(
-            startRoute = startRoute,
-            topLevelIndexState = topLevelIndexState,
-            backStacks = backStacks,
-        )
-    }
+    val state =
+        remember(startRoute) {
+            NavigationState(
+                startRoute = startRoute,
+                topLevelIndexState = topLevelIndexState,
+                backStacks = backStacks,
+            )
+        }
 
     // Navigate to deep link destination on first composition
     deepLinkRoute?.let { target ->
@@ -59,15 +62,14 @@ class NavigationState(
     var topLevelRoute: AppRoute
         get() = topLevelRoutes.getOrElse(topLevelIndex) { startRoute }
         set(value) {
-            topLevelIndex = topLevelRoutes.indexOfFirst { it::class == value::class }.coerceAtLeast(0)
+            topLevelIndex =
+                topLevelRoutes.indexOfFirst { it::class == value::class }.coerceAtLeast(0)
         }
 
     val currentTopLevelRoute: AppRoute get() = topLevelRoute
 
     @Composable
-    fun toEntries(
-        entryProvider: (NavKey) -> NavEntry<NavKey>,
-    ): List<NavEntry<NavKey>> =
+    fun toEntries(entryProvider: (NavKey) -> NavEntry<NavKey>): List<NavEntry<NavKey>> =
         activeRoutes().flatMap { route ->
             backStacks[route]?.map { key -> entryProvider(key) } ?: emptyList()
         }

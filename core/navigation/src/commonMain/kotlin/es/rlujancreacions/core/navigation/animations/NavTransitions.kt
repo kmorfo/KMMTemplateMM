@@ -17,37 +17,44 @@ private const val TRANSITION_DURATION = 350
 
 /** Default horizontal slide used for forward navigation. */
 val defaultEnterTransition: ContentTransform
-    get() = slideInHorizontally(
-        initialOffsetX = { it },
-        animationSpec = tween(TRANSITION_DURATION),
-    ) togetherWith slideOutHorizontally(
-        targetOffsetX = { -it / 3 },
-        animationSpec = tween(TRANSITION_DURATION),
-    )
+    get() =
+        slideInHorizontally(
+            initialOffsetX = { it },
+            animationSpec = tween(TRANSITION_DURATION),
+        ) togetherWith
+            slideOutHorizontally(
+                targetOffsetX = { -it / 3 },
+                animationSpec = tween(TRANSITION_DURATION),
+            )
 
 /** Default horizontal slide used for back navigation. */
 val defaultPopTransition: ContentTransform
-    get() = slideInHorizontally(
-        initialOffsetX = { -it / 3 },
-        animationSpec = tween(TRANSITION_DURATION),
-    ) togetherWith slideOutHorizontally(
-        targetOffsetX = { it },
-        animationSpec = tween(TRANSITION_DURATION),
-    )
+    get() =
+        slideInHorizontally(
+            initialOffsetX = { -it / 3 },
+            animationSpec = tween(TRANSITION_DURATION),
+        ) togetherWith
+            slideOutHorizontally(
+                targetOffsetX = { it },
+                animationSpec = tween(TRANSITION_DURATION),
+            )
 
 /** Vertical slide-up used for modal-style destinations (dialogs, detail cards). */
 val verticalSlideInTransition: ContentTransform
-    get() = slideInVertically(
-        initialOffsetY = { it },
-        animationSpec = tween(TRANSITION_DURATION),
-    ) togetherWith ExitTransition.None
+    get() =
+        slideInVertically(
+            initialOffsetY = { it },
+            animationSpec = tween(TRANSITION_DURATION),
+        ) togetherWith ExitTransition.None
 
 /** Vertical slide-down used when popping modal-style destinations. */
 val verticalSlideOutTransition: ContentTransform
-    get() = EnterTransition.None togetherWith slideOutVertically(
-        targetOffsetY = { it },
-        animationSpec = tween(TRANSITION_DURATION),
-    )
+    get() =
+        EnterTransition.None togetherWith
+            slideOutVertically(
+                targetOffsetY = { it },
+                animationSpec = tween(TRANSITION_DURATION),
+            )
 
 /** Fade transition for destinations that should appear in-place (e.g. overlays). */
 val fadeTransition: ContentTransform
@@ -63,13 +70,13 @@ val fadeTransition: ContentTransform
  */
 fun verticalSlideMetadata(): Map<String, Any> =
     NavDisplay.transitionSpec { verticalSlideInTransition } +
-    NavDisplay.popTransitionSpec { verticalSlideOutTransition } +
-    NavDisplay.predictivePopTransitionSpec { _ -> verticalSlideOutTransition }
+        NavDisplay.popTransitionSpec { verticalSlideOutTransition } +
+        NavDisplay.predictivePopTransitionSpec { _ -> verticalSlideOutTransition }
 
 /**
  * Apply fade animation to a destination entry.
  */
 fun fadeMetadata(): Map<String, Any> =
     NavDisplay.transitionSpec { fadeTransition } +
-    NavDisplay.popTransitionSpec { fadeTransition } +
-    NavDisplay.predictivePopTransitionSpec { _ -> fadeTransition }
+        NavDisplay.popTransitionSpec { fadeTransition } +
+        NavDisplay.predictivePopTransitionSpec { _ -> fadeTransition }

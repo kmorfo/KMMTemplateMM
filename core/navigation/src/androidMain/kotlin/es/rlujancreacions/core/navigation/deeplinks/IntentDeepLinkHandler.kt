@@ -26,6 +26,7 @@ fun Intent.toDeepLinkRoute(): AppRoute? =
  * Build an Android deep link [Intent] for the given [AppRoute].
  * Useful for testing or creating shortcuts.
  */
-fun AppRoute.toDeepLinkIntent(): Intent = Intent(Intent.ACTION_VIEW).apply {
-    data = Uri.parse(AppDeepLinks.buildUri(this@toDeepLinkIntent))
-}
+fun AppRoute.toDeepLinkIntent(): Intent =
+    Intent(Intent.ACTION_VIEW).apply {
+        data = Uri.parse(AppDeepLinks.buildUri(this@toDeepLinkIntent))
+    }

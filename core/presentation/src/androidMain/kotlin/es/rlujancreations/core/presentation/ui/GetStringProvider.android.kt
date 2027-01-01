@@ -2,7 +2,9 @@ package es.rlujancreations.core.presentation.ui
 
 import android.content.Context
 
-actual class GetStringProvider(private val context: Context) : StringProvider {
+actual class GetStringProvider(
+    private val context: Context,
+) : StringProvider {
     override fun getString(
         resId: String,
         vararg args: Any,

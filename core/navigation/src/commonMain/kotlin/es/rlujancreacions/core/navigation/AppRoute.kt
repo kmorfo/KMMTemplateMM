@@ -7,7 +7,6 @@ import kotlinx.serialization.modules.polymorphic
 
 @Serializable
 sealed interface AppRoute : NavKey {
-
     @Serializable
     data object Home : AppRoute
 
@@ -21,7 +20,9 @@ sealed interface AppRoute : NavKey {
     data object Profile : AppRoute
 
     @Serializable
-    data class Detail(val id: String) : AppRoute
+    data class Detail(
+        val id: String,
+    ) : AppRoute
 
     @Serializable
     data class Search(
@@ -30,22 +31,24 @@ sealed interface AppRoute : NavKey {
     ) : AppRoute
 }
 
-val topLevelRoutes: List<AppRoute> = listOf(
-    AppRoute.Home,
-    AppRoute.Explore,
-    AppRoute.Favorites,
-    AppRoute.Profile,
-)
+val topLevelRoutes: List<AppRoute> =
+    listOf(
+        AppRoute.Home,
+        AppRoute.Explore,
+        AppRoute.Favorites,
+        AppRoute.Profile,
+    )
 
 fun AppRoute.isTopLevel(): Boolean = topLevelRoutes.any { it::class == this::class }
 
-fun appRouteSerializersModule() = SerializersModule {
-    polymorphic(NavKey::class) {
-        subclass(AppRoute.Home::class, AppRoute.Home.serializer())
-        subclass(AppRoute.Explore::class, AppRoute.Explore.serializer())
-        subclass(AppRoute.Favorites::class, AppRoute.Favorites.serializer())
-        subclass(AppRoute.Profile::class, AppRoute.Profile.serializer())
-        subclass(AppRoute.Detail::class, AppRoute.Detail.serializer())
-        subclass(AppRoute.Search::class, AppRoute.Search.serializer())
+fun appRouteSerializersModule() =
+    SerializersModule {
+        polymorphic(NavKey::class) {
+            subclass(AppRoute.Home::class, AppRoute.Home.serializer())
+            subclass(AppRoute.Explore::class, AppRoute.Explore.serializer())
+            subclass(AppRoute.Favorites::class, AppRoute.Favorites.serializer())
+            subclass(AppRoute.Profile::class, AppRoute.Profile.serializer())
+            subclass(AppRoute.Detail::class, AppRoute.Detail.serializer())
+            subclass(AppRoute.Search::class, AppRoute.Search.serializer())
+        }
     }
-}
